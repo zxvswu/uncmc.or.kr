@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마음건강 자가검진</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#1B2E2B;
+    --pine:#1F3A3D;
+    --teal:#2F6F63;
+    --teal-light:#DCEAE5;
+    --sky:#6C93A8;
+    --sand:#F3F6F5;
+    --paper:#FFFFFF;
+    --amber:#D98E5D;
+    --amber-light:#FCEBDD;
+    --line:#D8E1DD;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--sand);
+    font-family:'Pretendard', 'Noto Sans KR', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px;
+    letter-spacing: -0.02em;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+  }
+
+  /* 호흡하는 원 */
+  .breathe-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:8px;
+  }
+  .breathe{
+    width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--teal-light), var(--teal) 75%);
+    animation:breathe 4.5s ease-in-out infinite;
+    box-shadow:0 0 0 8px rgba(47,111,99,0.08);
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(0.85);opacity:0.85;}
+    50%{transform:scale(1.08);opacity:1;}
+  }
+
+  /* 단계 표시 */
+  .steps{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:18px 0 28px;
+  }
+  .steps .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--line);
+    transition:all .3s;
+  }
+  .steps .dot.active{
+    background:var(--teal);
+    width:22px;border-radius:5px;
+  }
+  .steps .dot.done{
+    background:var(--sky);
+  }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 32px;
+    box-shadow:0 4px 24px rgba(31,58,61,0.06);
+  }
+
+  h1.display{
+    font-weight:700;
+    font-size:26px;
+    color:var(--pine);
+    margin:0 0 6px;
+    letter-spacing:-0.03em;
+  }
+  .eyebrow{
+    font-size:13px;
+    color:var(--teal);
+    font-weight:700;
+    letter-spacing:0.06em;
+    margin-bottom:10px;
+  }
+  p.desc{
+    font-size:14.5px;
+    line-height:1.65;
+    color:#4B5B57;
+    margin:0 0 26px;
+  }
+
+  .field{margin-bottom:20px;}
+  .field label{
+    display:block;
+    font-size:13.5px;
+    font-weight:700;
+    color:var(--pine);
+    margin-bottom:8px;
+  }
+  .seg{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .seg button{
+    flex:1;
+    min-width:80px;
+    padding:12px 10px;
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    border-radius:12px;
+    font-family:inherit;
+    font-size:14px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .seg button:hover{border-color:var(--teal);}
+  .seg button.selected{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+    font-weight:700;
+  }
+  input[type="text"], input[type="number"]{
+    width:100%;
+    padding:13px 14px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    font-family:inherit;
+    font-size:15px;
+    background:var(--sand);
+  }
+  input:focus{outline:2px solid var(--teal); outline-offset:1px;}
+
+  .btn-primary{
+    width:100%;
+    padding:15px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    background:var(--pine);
+    color:#fff;
+    font-family:inherit;
+    font-size:15.5px;
+    font-weight:700;
+    cursor:pointer;
+    transition:opacity .15s;
+  }
+  .btn-primary:hover{opacity:0.88;}
+  .btn-primary:disabled{background:#B9C4C1;cursor:not-allowed;}
+  .btn-ghost{
+    width:100%;
+    padding:13px;
+    margin-top:10px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    background:transparent;
+    color:var(--pine);
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+  }
+  
+  .btn-danger {
+    width:100%;
+    padding:13px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    background:#e74c3c;
+    color:#fff;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:opacity .15s;
+  }
+  .btn-danger:hover{opacity:0.88;}
+
+  /* 분야 선택 카드 레이아웃 */
+  .cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .cat-item-card {
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 18px;
+    text-align: left;
+    background: var(--paper);
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cat-item-card:hover {
+    border-color: var(--teal);
+    background: var(--sand);
+    transform: translateY(-2px);
+  }
+  .cat-item-card h3 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--pine);
+    letter-spacing: -0.03em;
+  }
+  .cat-item-card p {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    color: #4B5B57;
+    line-height: 1.5;
+  }
+  .cat-item-card .btn-select {
+    align-self: flex-end;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--teal-light);
+    color: var(--teal);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .cat-item-card:hover .btn-select {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .badge{
+    display:inline-block;
+    background:var(--teal-light);
+    color:var(--teal);
+    font-weight:700;
+    font-size:13px;
+    padding:5px 14px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+
+  .notice{
+    background:var(--sand);
+    border-left:3px solid var(--teal);
+    padding:14px 16px;
+    border-radius:8px;
+    font-size:13.5px;
+    line-height:1.6;
+    color:#3E4C48;
+    margin-bottom:24px;
+  }
+
+  .q-block{
+    border-top:1px solid var(--line);
+    padding:20px 0;
+  }
+  .q-block:first-of-type{border-top:none;}
+  .q-num{
+    font-size:12px;
+    color:var(--teal);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .q-text{
+    font-size:15px;
+    line-height:1.5;
+    margin-bottom:14px;
+    color:var(--ink);
+  }
+  
+  .q-options{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(80px, 1fr));
+    gap:6px;
+  }
+  .q-options button{
+    padding:10px 4px;
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    border-radius:10px;
+    font-family:inherit;
+    font-size:12.5px;
+    cursor:pointer;
+    color:#4B5B57;
+    transition:all .15s;
+  }
+  .q-options button:hover{border-color:var(--teal);}
+  .q-options button.selected{
+    background:var(--pine);
+    border-color:var(--pine);
+    color:#fff;
+    font-weight:700;
+  }
+  .progress-bar{
+    height:5px;
+    background:var(--line);
+    border-radius:3px;
+    margin-bottom:24px;
+    overflow:hidden;
+  }
+  .progress-bar > div{
+    height:100%;
+    background:var(--teal);
+    transition:width .25s;
+  }
+
+  /* 결과 */
+  .result-score{
+    text-align:center;
+    padding:28px 0 20px;
+  }
+  .result-score .num{
+    font-size:52px;
+    font-weight:700;
+    color:var(--pine);
+    line-height:1;
+  }
+  .result-score .label{
+    font-size:13px;
+    color:#5C6C68;
+    margin-top:6px;
+  }
+  .result-tag{
+    display:block;
+    text-align:center;
+    padding:12px;
+    border-radius:12px;
+    font-weight:700;
+    font-size:15px;
+    margin:16px 0 24px;
+  }
+  .result-tag.high{
+    background:var(--amber-light);
+    color:#A85A2A;
+  }
+  .result-tag.normal{
+    background:var(--teal-light);
+    color:var(--teal);
+  }
+  .explain{
+    font-size:13.5px;
+    line-height:1.75;
+    color:#3E4C48;
+    background:var(--sand);
+    padding:18px 18px;
+    border-radius:12px;
+    margin-bottom:10px;
+  }
+  .explain h4{
+    margin:0 0 8px;
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--pine);
+  }
+  .footnote{
+    font-size:11.5px;
+    color:#8A9793;
+    line-height:1.6;
+    margin-top:18px;
+  }
+  .admin-link{
+    text-align:center;
+    margin-top:16px;
+  }
+  .admin-link a{
+    font-size:12.5px;
+    color:#8A9793;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  .stat-hero{
+    text-align:center;
+    background:var(--teal-light);
+    border-radius:16px;
+    padding:26px 16px;
+    margin-bottom:20px;
+  }
+  .storage-note{
+    font-size:11.5px;
+    color:#8A9793;
+    text-align:center;
+    margin:-14px 0 18px;
+  }
+  .stat-hero-num{
+    font-size:44px;
+    font-weight:700;
+    color:var(--pine);
+    line-height:1;
+  }
+  .stat-hero-label{
+    font-size:13px;
+    color:#3E4C48;
+    margin-top:6px;
+  }
+  .stat-block{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:16px;
+  }
+  .stat-block h4{
+    margin:0 0 10px;
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--pine);
+  }
+  .stat-block.risk{
+    background:var(--amber-light);
+    border-color:var(--amber);
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    padding:6px 0;
+    border-top:1px solid var(--line);
+  }
+  .stat-row:first-of-type{border-top:none;}
+  .referral-box{
+    background:var(--amber-light);
+    border:1.5px solid var(--amber);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:20px;
+    text-align:center;
+  }
+  .referral-text{
+    font-size:13.5px;
+    font-weight:700;
+    color:#A85A2A;
+    margin:0 0 12px;
+  }
+  .referral-img{
+    width:100%;
+    max-width:320px;
+    border-radius:10px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.12);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="breathe-wrap"><div class="breathe"></div></div>
+  <div class="steps" id="steps"></div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* ---------------- 보안 설정 ---------------- */
+const ADMIN_PASSWORD = "0403"; 
+const START_PASSWORD = "0993"; // 회사 직원들만 공유할 시작 비밀번호
+
+/* ---------------- 데이터 정의 ---------------- */
+const CATEGORIES = {
+  depression: {
+    name: "우울",
+    desc: "최근 기분과 감정 상태를 살펴봅니다.",
+    notice: "지난 2주간, 얼마나 자주 다음과 같은 문제로 곤란을 겪으셨습니까?<br>지난 2주 동안 아래와 같은 생각을 한 날을 헤아려서 해당하는 항목을 선택하세요.",
+    cutoff: 10,
+    maxScore: 15,
+    options: [
+      {label:"없음", value:0},
+      {label:"2-6일", value:1},
+      {label:"7-12일", value:2},
+      {label:"거의 매일", value:3}
+    ],
+    items: [
+      "기분이 가라앉거나, 우울하거나, 희망이 없다고 느꼈다.",
+      "평소 하던 일에 대한 흥미가 없어지거나 즐거움을 느끼지 못했다.",
+      "잠들기가 어렵거나 자주 깼다 / 혹은 너무 많이 잤다.",
+      "평소보다 식욕이 줄었다 / 혹은 평소보다 많이 먹었다.",
+      "내가 잘못 했거나, 실패했다는 생각이 들었다 / 혹은 자신과 가족을 실망시켰다고 생각했다."
+    ],
+    reverse: [], 
+    explain: "지난 2주 동안의 정서, 수면, 집중력, 미래에 대한 인식 등 우울의 핵심 증상을 간추려 살펴보는 문항으로 구성되어 있습니다. 총점이 높을수록 우울감을 자주, 강하게 경험하고 있다는 것을 의미하며, 기준점 이상인 경우 정신건강 전문가와의 상담이 권장됩니다."
+  },
+  stress: {
+    name: "스트레스",
+    desc: "최근 경험했던 스트레스 수준을 살펴봅니다.",
+    notice: "지난 1개월 동안, 아래와 같이 느끼거나 생각했던 날을 헤아려서 해당하는 항목을 선택하세요.",
+    cutoff: 12,
+    maxScore: 20,
+    options: [
+      {label:"전혀 없음", value:0},
+      {label:"거의 없음", value:1},
+      {label:"때때로 있음", value:2},
+      {label:"자주 있음", value:3}, 
+      {label:"매우 자주", value:4}
+    ],
+    items: [
+      "최근 1개월 동안, 신경이 예민해지고 스트레스를 받고 있다는 느낌을 얼마나 경험하였습니까?",
+      "최근 1개월 동안, 예상치 못했던 일 때문에 당황했던 적이 얼마나 있었습니까?",
+      "최근 1개월 동안, 당신이 꼭 해야 하는 일을 처리할 수 없다고 생각한 적이 얼마나 있었습니까?",
+      "최근 1개월 동안, 당신이 통제할 수 없는 일 때문에 화가 난 경험이 얼마나 있었습니까?",
+      "최근 1개월 동안, 어려운 일들이 너무 많이 쌓여서 극복하지 못할 것 같은 느낌을 얼마나 자주 경험하셨습니까?"
+    ],
+    reverse: [],
+    explain: "최근 일상에서 경험하는 압박감, 통제감 상실, 예민함 등 스트레스의 핵심 요소를 간추려 확인하는 문항으로 구성되어 있습니다. 총점이 높을수록 지각된 스트레스 수준이 높다는 것을 의미하며, 기준점 이상인 경우 정신건강 전문가와의 상담이 권장됩니다."
+  },
+  job_stress: {
+    name: "직무 스트레스",
+    desc: "업무 환경과 조직 생활에서 느끼는 스트레스를 살펴봅니다.",
+    notice: "다음 각 문항은 업무를 수행하는 과정에서 나타날 수 있는 사건들입니다.<br>한달 전부터 지금까지 상태를 가장 잘 나타내주는 항목을 선택하세요.",
+    cutoff: 12, 
+    maxScore: 15,
+    options: [
+      {label:"전혀그렇지않다", value:3},
+      {label:"그렇지않다", value:2},
+      {label:"그렇다", value:1},
+      {label:"매우그렇다", value:0}
+    ],
+    items: [
+      "업무 수행 중에 충분한 휴식(짬)이 주어진다.",
+      "나의 업무량과 작업 스케쥴을 스스로 조절할 수 있다.",
+      "직장에서 내가 힘들 때 내가 힘들다는 것을 알아주고 이해해주는 사람이 있다.",
+      "우리 직장은 근무평가, 인사제도(승진, 부서배치 등)가 공정하고 합리적이다.",
+      "나의 능력을 개발하고 발휘할 수 있는 기회가 주어진다."
+    ],
+    reverse: [],
+    explain: "직무 자율, 관계 갈등, 직무 불안정, 조직체계 등 직장 생활의 핵심 스트레스 요인을 간추려 확인하는 문항으로 구성되어 있습니다. 총점이 높을수록 직무 스트레스 수준이 높다는 것을 의미하며, 기준점 이상인 경우 정신건강 전문가와의 상담이 권장됩니다."
+  },
+  anxiety: {
+    name: "불안",
+    desc: "최근 느꼈던 긴장감과 걱정의 정도를 살펴봅니다.",
+    notice: "지난 2주간, 다음의 문제들로 인해서 얼마나 자주 방해를 받았습니까?",
+    cutoff: 10,
+    maxScore: 15,
+    options: [
+      {label:"전혀 방해 받지 않았다", value:0},
+      {label:"며칠동안 방해 받았다", value:1},
+      {label:"1주일 이상 방해 받았다", value:2},
+      {label:"거의 매일 방해 받았다", value:3}
+    ],
+    items: [
+      "초조하거나 불안하거나 조마조마하게 느낀다.",
+      "걱정하는 것을 멈추거나 조절할 수가 없다.",
+      "여러 가지 것들에 대해 걱정을 너무 많이 한다.",
+      "너무 안절부절못해서 가만히 있기가 힘들다.",
+      "쉽게 짜증이 나거나 쉽게 성을 내게 된다."
+    ],
+    reverse: [],
+    explain: "최근 2주간 경험한 긴장감, 과도한 걱정, 걱정 조절의 어려움, 신체적 초조함 등 불안의 핵심 증상을 간추려 확인하는 문항으로 구성되어 있습니다. 총점이 높을수록 불안으로 인한 어려움이 크다는 것을 의미하며, 기준점 이상인 경우 정신건강 전문가와의 상담이 권장됩니다."
+  },
+  insomnia: {
+    name: "불면",
+    desc: "최근 수면의 질과 불면으로 인한 어려움을 살펴봅니다.",
+    notice: "지난 2주간, 아래와 같이 느끼거나 행동했던 날을 헤아려서 해당하는 항목을 선택하세요.",
+    cutoff: 13,
+    maxScore: 20,
+    options: [
+      {label:"전혀없음", value:0},
+      {label:"약간있음", value:1},
+      {label:"중간", value:2},
+      {label:"심함", value:3}, 
+      {label:"매우심함", value:4}
+    ],
+    items: [
+      "잠들기까지 시간이 오래 걸렸다.",
+      "자다가 자주 깼다.",
+      "너무 일찍 깨서 다시 잠들기 어려웠다.",
+      "수면 문제로 낮 동안 피로하거나 집중이 안 되었다.",
+      "현재 수면 상태에 대해 걱정하거나 스트레스를 받았다."
+    ],
+    reverse: [],
+    explain: "잠들기까지 걸리는 시간, 수면 유지, 조기 각성, 주간 피로, 수면에 대한 걱정 등 불면의 핵심 증상을 간추려 확인하는 문항으로 구성되어 있습니다. 총점이 높을수록 불면으로 인한 어려움이 크다는 것을 의미하며, 기준점 이상인 경우 정신건강 전문가와의 상담이 권장됩니다."
+  }
+};
+
+const FLYER_IMAGE = "https://www.usmhc.or.kr/data/popup/popup_1771999357_01.jpg";
+
+const STEP_NAMES = ["시작","분야선택","자가검진","결과"];
+const CATEGORY_KEYS = Object.keys(CATEGORIES);
+
+let state = {
+  step: 0,
+  category: null,
+  answers: []
+};
+
+const cardEl = document.getElementById("card");
+const stepsEl = document.getElementById("steps");
+
+function renderSteps(){
+  if(typeof state.step !== "number"){ stepsEl.innerHTML = ""; return; }
+  stepsEl.innerHTML = STEP_NAMES.map((_, i) => {
+    let cls = "dot";
+    if(i === state.step) cls += " active";
+    else if(i < state.step) cls += " done";
+    return `<div class="${cls}"></div>`;
+  }).join("");
+}
+
+function goTo(step){
+  state.step = step;
+  render();
+}
+
+function render(){
+  renderSteps();
+  if(state.step === 0) renderQR();
+  else if(state.step === 1) renderCategorySelect();
+  else if(state.step === 2) renderCheckup();
+  else if(state.step === 3) renderResult();
+  else if(state.step === "adminQR") renderAdminQR();
+  else if(state.step === "adminDashboard") renderAdminDashboard();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderQR(){
+  // 지정하신 고정 IP 및 기본 Live Server 포트(5500) 주소로 QR URL 세팅
+  let targetUrl = "http://192.168.15.26:5500/index.html?scan=active";
+  cardEl.innerHTML = `
+    <div class="eyebrow">MIND HEALTH CHECK</div>
+    <h1 class="display">마음건강 자가검진</h1>
+    <p class="desc">QR코드를 스캔하면 자가검진이 시작됩니다. 스마트폰 카메라로 아래 QR 코드를 스캔해주세요.</p>
+    <div id="qrcode" style="display:flex; justify-content:center; align-items:center; margin:0 auto 24px; padding:12px; background:#fff; width:144px; height:144px; border-radius:16px; border:1.5px solid var(--line);"></div>
+    <button class="btn-primary" onclick="checkStartPassword()">QR 스캔하고 시작하기</button>
+    <div class="admin-link">
+      <a href="#" onclick="goTo('adminQR'); return false;">관리자이신가요? 관리자 전용 QR로 입장</a>
+    </div>
+  `;
+  setTimeout(() => {
+    // 휴대폰 촬영이 편리하도록 QR 크기를 기존 120에서 130으로 살짝 조절했습니다.
+    new QRCode(document.getElementById("qrcode"), { text: targetUrl, width: 130, height: 130 });
+  }, 50);
+}
+
+function checkStartPassword() {
+  let input = prompt("회사 직원 전용 안내\n지정된 검진 인증 비밀번호 4자리를 입력하세요:");
+  if (input === null) return; 
+  if (input === START_PASSWORD) {
+    goTo(1); 
+  } else {
+    alert("인증 실패: 올바른 비밀번호가 아닙니다. 회사 관계자 분들만 이용 가능합니다.");
+  }
+}
+
+function renderAdminQR(){
+  // 관리자 모드도 지정하신 IP 주소로 고정하여 QR이 생성되도록 변경
+  let adminUrl = "http://192.168.15.26:5500/index.html?mode=admin";
+  cardEl.innerHTML = `
+    <div class="eyebrow">ADMIN ONLY</div>
+    <h1 class="display">관리자 인증</h1>
+    <p class="desc">관리자 전용 QR코드입니다. 카메라로 스캔하면 인증 절차를 거쳐 바로 관리자 통계 대시보드로 이동합니다.</p>
+    <div id="admin-qrcode" style="display:flex; justify-content:center; align-items:center; margin:0 auto 24px; padding:12px; background:#fff; width:144px; height:144px; border-radius:16px; border:1.5px solid var(--amber);"></div>
+    <button class="btn-primary" onclick="goTo('adminDashboard')">관리자 인증하고 입장하기</button>
+    <button class="btn-ghost" onclick="goTo(0)">일반 화면으로 돌아가기</button>
+  `;
+  setTimeout(() => {
+    new QRCode(document.getElementById("admin-qrcode"), { text: adminUrl, width: 130, height: 130 });
+  }, 50);
+}
+
+function renderAdminDashboard(){
+  let inputPassword = prompt("관리자 비밀번호 4자리를 입력하세요:");
+  if (inputPassword === null) { goTo(0); return; }
+  if (inputPassword !== ADMIN_PASSWORD) {
+    alert("비밀번호가 일치하지 않습니다. 관리자만 접근할 수 있습니다.");
+    goTo(0); return;
+  }
+  cardEl.innerHTML = `
+    <div class="eyebrow">ADMIN DASHBOARD</div>
+    <h1 class="display">관리자 페이지</h1>
+    <p class="desc">불러오는 중...</p>
+  `;
+  loadStats().then(function(stats){
+    const catRows = CATEGORY_KEYS.map(key => `
+      <div class="stat-row">
+        <span>${CATEGORIES[key].name}</span>
+        <span>${stats.byCategory[key] || 0}명</span>
+      </div>
+    `).join("");
+
+    cardEl.innerHTML = `
+      <div class="eyebrow">ADMIN DASHBOARD</div>
+      <h1 class="display">관리자 페이지</h1>
+      <p class="desc">지금까지 진행된 자가검진 현황입니다.</p>
+      <div class="storage-note">${hasCloudStorage() ? "저장 방식: 공유 저장소" : "저장 방식: 이 브라우저 로컬 저장소"}</div>
+      <div class="stat-hero">
+        <div class="stat-hero-num">${stats.total}</div>
+        <div class="stat-hero-label">전체 자가검진 참여자 수 (명)</div>
+      </div>
+      <div class="stat-block">
+        <h4>분야별 참여자 수</h4>
+        ${catRows}
+      </div>
+      <div class="stat-block risk">
+        <h4>위험군 기준 이상 결과자 수</h4>
+        <div class="stat-row"><span>기준점 이상 (상담 필요)</span><span>${stats.highRisk}명</span></div>
+      </div>
+      <button class="btn-danger" onclick="resetData()">전체 통계 0명으로 리셋하기</button>
+      <button class="btn-ghost" onclick="refreshStats()">새로고침</button>
+      <button class="btn-primary" onclick="goTo(0)">메인 화면으로</button>
+    `;
+  });
+}
+
+function refreshStats(){ renderAdminDashboard(); }
+function hasCloudStorage(){ return typeof window.storage !== "undefined" && typeof window.storage.get === "function"; }
+
+function loadStats(){
+  return new Promise(function(resolve){
+    if(hasCloudStorage()){
+      window.storage.get("mind_check_stats", true).then(function(res){
+        try{ resolve(JSON.parse(res.value)); } catch(e){ resolve({total:0, byCategory:{}, highRisk:0}); }
+      }).catch(function(){ resolve({total:0, byCategory:{}, highRisk:0}); });
+    } else {
+      const raw = localStorage.getItem("mind_check_stats");
+      resolve(raw ? JSON.parse(raw) : {total:0, byCategory:{}, highRisk:0});
+    }
+  });
+}
+
+function saveStats(stats){
+  return new Promise(function(resolve){
+    if(hasCloudStorage()){
+      window.storage.set("mind_check_stats", JSON.stringify(stats), true).then(function(){ resolve(); });
+    } else {
+      localStorage.setItem("mind_check_stats", JSON.stringify(stats));
+      resolve();
+    }
+  });
+}
+
+function resetData() {
+  if (confirm("정말로 모든 검진 기록을 삭제하고 0명으로 초기화하시겠습니까?")) {
+    const emptyStats = { total: 0, byCategory: {}, highRisk: 0 };
+    saveStats(emptyStats).then(function() {
+      alert("모든 데이터가 초기화되었습니다.");
+      refreshStats(); 
+    });
+  }
+}
+
+function recordSubmission(categoryKey, isHigh){
+  return loadStats().then(function(stats){
+    stats.total = (stats.total || 0) + 1;
+    stats.byCategory[categoryKey] = (stats.byCategory[categoryKey] || 0) + 1;
+    if(isHigh) stats.highRisk = (stats.highRisk || 0) + 1;
+    return saveStats(stats);
+  });
+}
+
+function renderCategorySelect(){
+  const cardsHtml = CATEGORY_KEYS.map(key => {
+    const cat = CATEGORIES[key];
+    return `
+      <div class="cat-item-card" onclick="selectCategory('${key}')">
+        <div>
+          <h3>${cat.name}</h3>
+          <p>${cat.desc}</p>
+        </div>
+        <button class="btn-select">시작하기 →</button>
+      </div>
+    `;
+  }).join("");
+
+  cardEl.innerHTML = `
+    <div class="eyebrow">STEP 1</div>
+    <h1 class="display">검진 분야 선택</h1>
+    <p class="desc">원하시는 분야를 선택해주세요. 결과를 바로 알 수 있습니다.</p>
+    <div class="cat-list">${cardsHtml}</div>
+    <button class="btn-ghost" onclick="goTo(0)">처음으로 돌아가기</button>
+  `;
+}
+
+function selectCategory(key){
+  state.category = key;
+  state.answers = new Array(CATEGORIES[key].items.length).fill(null);
+  goTo(2);
+}
+
+function renderCheckup(){
+  const cat = CATEGORIES[state.category];
+  const answeredCount = state.answers.filter(a => a !== null).length;
+  const total = cat.items.length;
+
+  cardEl.innerHTML = `
+    <div class="badge">${cat.name}</div>
+    <h1 class="display">자가검진</h1>
+    <p style="font-size:14px;color:var(--teal);font-weight:700;margin:2px 0 18px;">선택 분야: ${cat.name}</p>
+    <div class="notice">
+      ${cat.notice}
+    </div>
+    <div class="progress-bar"><div style="width:${(answeredCount/total*100)}%"></div></div>
+
+    ${cat.items.map((text, i) => `
+      <div class="q-block">
+        <div class="q-num">문항 ${i+1} / ${total}</div>
+        <div class="q-text">${text}</div>
+        <div class="q-options">
+          ${cat.options.map(opt => `
+            <button class="${state.answers[i]===opt.value ? 'selected':''}" onclick="answer(${i}, ${opt.value})">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("")}
+
+    <button class="btn-primary" id="submitBtn" ${answeredCount<total?'disabled':''} onclick="submitCheckup()">
+      ${answeredCount<total ? `결과 확인하기 (${answeredCount}/${total} 완료)` : '결과 확인하기'}
+    </button>
+    <button class="btn-ghost" onclick="goTo(1)">다른 분야 선택</button>
+  `;
+}
+
+function answer(index, value){
+  state.answers[index] = value;
+  renderCheckup();
+}
+
+function submitCheckup(){
+  const result = computeScore();
+  recordSubmission(state.category, result.isHigh).then(function(){ goTo(3); });
+}
+
+function computeScore(){
+  const cat = CATEGORIES[state.category];
+  let raw = 0;
+  state.answers.forEach((v, i) => {
+    if(cat.reverse.includes(i)){ raw += (3 - v); } else { raw += v; }
+  });
+  if(cat.converted){
+    const converted = Math.round((raw / cat.maxScore) * 100);
+    return {raw, display: converted, isHigh: converted >= cat.cutoff};
+  }
+  return {raw, display: raw, isHigh: raw >= cat.cutoff};
+}
+
+function renderResult(){
+  const cat = CATEGORIES[state.category];
+  const result = computeScore();
+  const TAG_TEXT = {
+    depression: ["우울 관련 어려움이 높은 수준으로 나타나고 있어요", "현재 우울 수준은 양호한 편이에요"],
+    stress: ["스트레스가 높은 수준으로 나타나고 있어요", "현재 스트레스 수준은 양호한 편이에요"],
+    job_stress: ["직무 스트레스가 높은 수준으로 나타나고 있어요", "직무 스트레스는 양호한 편이에요"],
+    anxiety: ["불안에 대한 어려움이 있는 것으로 나타났어요", "현재 불안 수준은 양호한 편이에요"],
+    insomnia: ["불면으로 인한 어려움이 큰 것으로 나타났어요", "현재 수면 상태는 양호한 편이에요"]
+  };
+  const tagText = TAG_TEXT[state.category][result.isHigh ? 0 : 1];
+
+  cardEl.innerHTML = `
+    <div class="badge">${cat.name} · 결과</div>
+    <h1 class="display">자가검진 결과</h1>
+    <div class="result-score">
+      <div class="num">${result.display}${cat.converted ? '점 (환산)' : '점'}</div>
+      <div class="label">원점수 ${result.raw}점 / 만점 ${cat.maxScore}점 · 기준점 ${cat.cutoff}점</div>
+    </div>
+    <div class="result-tag ${result.isHigh ? 'high':'normal'}">${tagText}</div>
+    ${result.isHigh ? `
+      <div class="referral-box">
+        <p class="referral-text">가까운 이동상담 정류장에서 전문 상담사와 함께 마음을 살펴보세요.</p>
+        <img src="${FLYER_IMAGE}" alt="안내" class="referral-img">
+      </div>
+    ` : ""}
+    <div class="explain"><h4>${cat.name} 검진이란</h4>${cat.explain}</div>
+    <p class="footnote">본 결과는 선별용 자가검진이며, 전문적인 진단을 대체하지 않습니다.</p>
+    <button class="btn-primary" onclick="restart()">다른 분야 검진하기</button>
+    <button class="btn-ghost" onclick="resetAll()">처음부터 다시하기</button>
+  `;
+}
+
+function restart(){ state.category = null; state.answers = []; goTo(1); }
+function resetAll(){ state = {step:0, category:null, answers:[]}; render(); }
+
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('mode') === 'admin') { state.step = "adminDashboard"; }
+else if (window.location.search.length > 0) { state.step = 1; }
+render();
+</script>
+</body>
+</html>
